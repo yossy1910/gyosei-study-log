@@ -206,11 +206,12 @@
       }
 
       // --- Google Form URL ---
+      // 科目 → フォームの学習内容、学習内容 → フォームのメモ
       const params = new URLSearchParams({
-        [ENTRIES.content]:   content,
+        [ENTRIES.content]:   subject,
         [ENTRIES.studyTime]: String(studyTime),
         [ENTRIES.mood]:      mood,
-        [ENTRIES.memo]:      memo,
+        [ENTRIES.memo]:      content,
       });
       document.getElementById("form_link").href = FORM_BASE + "?" + params.toString();
 

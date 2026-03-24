@@ -206,9 +206,8 @@
       }
 
       // --- Google Form URL ---
-      const fullContent = subject + "　" + content;
       const params = new URLSearchParams({
-        [ENTRIES.content]:   fullContent,
+        [ENTRIES.content]:   content,
         [ENTRIES.studyTime]: String(studyTime),
         [ENTRIES.mood]:      mood,
         [ENTRIES.memo]:      memo,

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>行政書士 勉強記録</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      color: #1a202c;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .field { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 6px;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #2d3748;
+      background: #fff;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { opacity: 0.88; }
+
+    .btn-primary { background: #667eea; color: #fff; margin-bottom: 10px; }
+    .btn-form    { background: #48bb78; color: #fff; margin-bottom: 10px; }
+    .btn-x       { background: #1a1a1a; color: #fff; }
+
+    .actions { margin-top: 24px; display: none; }
+    .actions.show { display: block; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 20px 0;
+    }
+
+    .preview {
+      background: #f7fafc;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      color: #4a5568;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .char-count {
+      font-size: 0.78rem;
+      color: #a0aec0;
+      text-align: right;
+      margin-top: -10px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>📚 行政書士 勉強記録</h1>
+
+    <div class="field">
+      <label>科目</label>
+      <select id="subject">
+        <option>行政法</option>
+        <option>民法</option>
+        <option>憲法</option>
+        <option>商法・会社法</option>
+        <option>基礎法学</option>
+        <option>一般知識（政治・経済・社会）</option>
+        <option>一般知識（情報通信・個人情報）</option>
+        <option>一般知識（文章理解）</option>
+        <option>記述式対策</option>
+        <option>模擬試験・過去問</option>
+        <option>その他</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>学習内容</label>
+      <input type="text" id="content" placeholder="例：物権・担保物権、行政手続法など" />
+    </div>
+
+    <div class="field">
+      <label>学習時間（時間）</label>
+      <input type="number" id="study_time" value="1" min="0.5" max="24" step="0.5" />
+    </div>
+
+    <div class="field">
+      <label>気分</label>
+      <select id="mood">
+        <option value="5">★★★★★</option>
+        <option value="4">★★★★☆</option>
+        <option value="3" selected>★★★☆☆</option>
+        <option value="2">★★☆☆☆</option>
+        <option value="1">★☆☆☆☆</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>メモ（任意）</label>
+      <textarea id="memo" placeholder="今日学んだことや感想など"></textarea>
+    </div>
+
+    <button class="btn btn-primary" onclick="generate()">記録する</button>
+
+    <div class="actions" id="actions">
+      <hr class="divider" />
+
+      <div class="preview" id="tweet_preview"></div>
+      <div class="char-count" id="char_count"></div>
+
+      <a class="btn btn-form" id="form_link" href="#" target="_blank">
+        📋 Googleフォームを開いて送信
+      </a>
+      <a class="btn btn-x" id="x_link" href="#" target="_blank">
+        𝕏 Xの投稿画面を開く
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const FORM_BASE = "https://docs.google.com/forms/d/e/1FAIpQLSdCiq1dLIqX0JvJTDTTHUCHMNUpbgX7Y20LIKH-_RSDtKRlrw/viewform";
+    const ENTRIES = {
+      content:    "entry.1861303081",
+      studyTime:  "entry.342908516",
+      mood:       "entry.1654997058",
+      memo:       "entry.564543738",
+    };
+
+    function toTimeStr(hours) {
+      const total = Math.round(hours * 60);
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      return m ? `${h}時間${m}分` : `${h}時間`;
+    }
+
+    function generate() {
+      const subject   = document.getElementById("subject").value;
+      const content   = document.getElementById("content").value.trim();
+      const studyTime = parseFloat(document.getElementById("study_time").value);
+      const mood      = document.getElementById("mood").value;
+      const moodText  = document.getElementById("mood").options[document.getElementById("mood").selectedIndex].text;
+      const memo      = document.getElementById("memo").value.trim();
+
+      if (!content) {
+        alert("学習内容を入力してください");
+        return;
+      }
+
+      // --- Google Form URL ---
+      const fullContent = subject + "　" + content;
+      const params = new URLSearchParams({
+        [ENTRIES.content]:   fullContent,
+        [ENTRIES.studyTime]: String(studyTime),
+        [ENTRIES.mood]:      mood,
+        [ENTRIES.memo]:      memo,
+      });
+      document.getElementById("form_link").href = FORM_BASE + "?" + params.toString();
+
+      // --- Tweet ---
+      const timeStr = toTimeStr(studyTime);
+      const tweetLines = [
+        "【行政書士学習記録】",
+        `科目：${subject}`,
+        `内容：${content}`,
+        `時間：${timeStr}`,
+        "",
+        "#行政書士受験 #行政書士試験 #勉強垢",
+      ];
+      const tweet = tweetLines.join("\n");
+      document.getElementById("tweet_preview").textContent = tweet;
+      document.getElementById("char_count").textContent = `文字数：${tweet.length} / 280`;
+      document.getElementById("x_link").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(tweet);
+
+      document.getElementById("actions").classList.add("show");
+      document.getElementById("actions").scrollIntoView({ behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
